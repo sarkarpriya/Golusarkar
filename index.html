@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Golu Sarkar - Advanced 3D Portfolio">
+    <title>Golu Sarkar | 3D Cyber Portfolio</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: rgba(255, 255, 255, 0.03);
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .highlight-blue { color: var(--neon-blue); text-shadow: 0 0 10px rgba(0, 243, 255, 0.5); }
+        .highlight-purple { color: var(--neon-purple); text-shadow: 0 0 10px rgba(188, 19, 254, 0.5); }
+
+        /* --- LAYOUT UTILS --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* --- 3D TILT CARD BASE --- */
+        .tilt-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: transform 0.1s; /* Fast transition for mouse move */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .tilt-content {
+            transform: translateZ(30px); /* Pop out effect */
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            perspective: 1000px;
+        }
+
+        .hero-content {
+            padding: 50px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.1);
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--neon-blue), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            transform: translateZ(50px);
+        }
+
+        .btn {
+            position: relative;
+            padding: 12px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+            border: 1px solid var(--neon-blue);
+            background: transparent;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .btn-secondary {
+            border-color: var(--neon-purple);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 20px var(--neon-purple);
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+        /* --- ABOUT SECTION --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .visual-box {
+            height: 300px;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: var(--neon-blue);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* --- SKILLS SECTION --- */
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .skill-card {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 3px solid var(--neon-blue);
+        }
+
+        .skill-card:hover {
+            border-bottom-color: var(--neon-purple);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .skill-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* --- PROJECTS SECTION --- */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .project-card {
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .project-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, black);
+            z-index: 1;
+        }
+
+        /* Abstract Project Backgrounds */
+        .p-bg-1 { background: radial-gradient(circle at top right, #2a2a72, #000); }
+        .p-bg-2 { background: radial-gradient(circle at top right, #004e92, #000); }
+        .p-bg-3 { background: radial-gradient(circle at top right, #5614b0, #000); }
+
+        .project-info {
+            position: relative;
+            z-index: 2;
+            transform: translateZ(40px);
+        }
+
+        .project-info h3 { font-size: 1.5rem; margin-bottom: 10px; color: var(--neon-blue); }
+        .project-info p { font-size: 0.9rem; margin-bottom: 20px; color: #ddd; }
+
+        /* --- CONTACT SECTION --- */
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .social-btn {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-btn:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 20px var(--neon-purple);
+            transform: translateY(-5px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 50px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* --- SCROLL ANIMATIONS --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .about-grid { grid-template-columns: 1fr; }
+            .visual-box { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Background -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="tilt-card hero-content" data-tilt>
+            <div class="tilt-content">
+                <h1>Golu <span class="highlight-blue">Sarkar</span></h1>
+                <p>Advanced Web Developer | Tech Learner | Cyber Enthusiast</p>
+                <div class="btn-group">
+                    <a href="#projects" class="btn ripple-btn">View Portfolio</a>
+                    <a href="#contact" class="btn btn-secondary ripple-btn">Contact Me</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="tilt-card visual-box reveal" data-tilt>
+                    <span>&lt;/&gt;</span>
+                </div>
+                <div class="about-text reveal">
+                    <h2>Who <span class="highlight-purple">Am I?</span></h2>
+                    <p>I am Golu Sarkar, a developer passionate about modern web technologies, creative UI/UX, and building advanced interactive websites with 3D effects.</p>
+                    <p>My journey bridges the gap between raw coding logic and artistic design. I love exploring the depths of Cyber Security while creating stunning visual experiences on the web.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+        <div class="container">
+            <h2 class="section-title reveal">Technical <span class="highlight-blue">Arsenal</span></h2>
+            <div class="skills-grid">
+                <!-- Skill 1 -->
+                <div class="tilt-card skill-card reveal" data-tilt>
+                    <div class="tilt-content">
+                        <span class="skill-icon">🌐</span>
+                        <h3>HTML5 & CSS3</h3>
+                        <p style="margin-top:10px; font-size:0.9rem; color:#888;">Semantic markup & Modern animations</p>
+                    </div>
+                </div>
+                <!-- Skill 2 -->
+                <div class="tilt-card skill-card reveal" data-tilt>
+                    <div class="tilt-content">
+                        <span class="skill-icon">⚡</span>
+                        <h3>JavaScript</h3>
+                        <p style="margin-top:10px; font-size:0.9rem; color:#888;">ES6+, DOM Manipulation, Physics</p>
+                    </div>
+                </div>
+                <!-- Skill 3 -->
+                <div class="tilt-card skill-card reveal" data-tilt>
+                    <div class="tilt-content">
+                        <span class="skill-icon">🐍</span>
+                        <h3>Python</h3>
+                        <p style="margin-top:10px; font-size:0.9rem; color:#888;">Automation & Backend Logic</p>
+                    </div>
+                </div>
+                <!-- Skill 4 -->
+                <div class="tilt-card skill-card reveal" data-tilt>
+                    <div class="tilt-content">
+                        <span class="skill-icon">🛡️</span>
+                        <h3>Cyber Security</h3>
+                        <p style="margin-top:10px; font-size:0.9rem; color:#888;">Ethical Hacking & Secure Coding</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+        <div class="container">
+            <h2 class="section-title reveal">Featured <span class="highlight-purple">Projects</span></h2>
+            <div class="projects-grid">
+                <!-- Project 1 -->
+                <div class="tilt-card project-card p-bg-1 reveal" data-tilt>
+                    <div class="project-bg"></div>
+                    <div class="project-info tilt-content">
+                        <h3>3D Portfolio Website</h3>
+                        <p>A highly interactive personal site featuring glassmorphism and JS physics engine.</p>
+                        <a href="#" class="btn btn-sm">View Code</a>
+                    </div>
+                </div>
+                <!-- Project 2 -->
+                <div class="tilt-card project-card p-bg-2 reveal" data-tilt>
+                    <div class="project-bg"></div>
+                    <div class="project-info tilt-content">
+                        <h3>Neon Login UI</h3>
+                        <p>Futuristic authentication interface with glow effects and validation.</p>
+                        <a href="#" class="btn btn-sm">View Demo</a>
+                    </div>
+                </div>
+                <!-- Project 3 -->
+                <div class="tilt-card project-card p-bg-3 reveal" data-tilt>
+                    <div class="project-bg"></div>
+                    <div class="project-info tilt-content">
+                        <h3>Cyber Admin Dash</h3>
+                        <p>Data visualization dashboard for monitoring system metrics.</p>
+                        <a href="#" class="btn btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="container">
+            <div class="tilt-card contact-container reveal" data-tilt>
+                <div class="tilt-content">
+                    <h2>Get In <span class="highlight-blue">Touch</span></h2>
+                    <p style="margin-top: 15px;">Have a project in mind or want to discuss the latest tech? Let's connect.</p>
+                    
+                    <div class="contact-links">
+                        <a href="mailto:contact@golusarkar.dev" class="social-btn" title="Email">✉️</a>
+                        <a href="#" class="social-btn" title="Telegram">✈️</a>
+                        <a href="#" class="social-btn" title="GitHub">🐙</a>
+                        <a href="#" class="social-btn" title="LinkedIn">💼</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Golu Sarkar. Built with Passion & Code.</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. CANVAS PARTICLE BACKGROUND ---
+            const canvas = document.getElementById('canvas-bg');
+            const ctx = canvas.getContext('2d');
+            let particlesArray;
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.directionX = (Math.random() * 0.4) - 0.2;
+                    this.directionY = (Math.random() * 0.4) - 0.2;
+                    this.size = Math.random() * 2;
+                    this.color = '#00f3ff';
+                }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                    if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                    this.x += this.directionX;
+                    this.y += this.directionY;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 15000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particlesArray.push(new Particle());
+                }
+            }
+
+            function animateParticles() {
+                requestAnimationFrame(animateParticles);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                }
+                connectParticles();
+            }
+
+            function connectParticles() {
+                let opacityValue = 1;
+                for (let a = 0; a < particlesArray.length; a++) {
+                    for (let b = a; b < particlesArray.length; b++) {
+                        let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + 
+                                       ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                        if (distance < (canvas.width/7) * (canvas.height/7)) {
+                            opacityValue = 1 - (distance / 20000);
+                            ctx.strokeStyle = 'rgba(0, 243, 255,' + opacityValue + ')';
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initParticles();
+            });
+
+            initParticles();
+            animateParticles();
+
+            // --- 2. 3D TILT EFFECT LOGIC ---
+            const cards = document.querySelectorAll('[data-tilt]');
+
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left; // Mouse x position within the element
+                    const y = e.clientY - rect.top;  // Mouse y position within the element
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    // Calculate rotation (Divide to soften the effect)
+                    const rotateX = ((y - centerY) / 10) * -1; // Invert X axis for correct tilt
+                    const rotateY = (x - centerX) / 10;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    // Reset position smoothly
+                    card.style.transition = 'transform 0.5s ease';
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+                    
+                    // Remove transition after it settles so mousemove is fast again
+                    setTimeout(() => {
+                        card.style.transition = 'transform 0.1s';
+                    }, 500);
+                });
+            });
+
+            // --- 3. SCROLL REVEAL ANIMATION ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            // --- 4. RIPPLE BUTTON EFFECT ---
+            document.querySelectorAll('.ripple-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    let x = e.clientX - e.target.offsetLeft;
+                    let y = e.clientY - e.target.offsetTop;
+                    
+                    let ripples = document.createElement('span');
+                    ripples.classList.add('ripple');
+                    ripples.style.left = x + 'px';
+                    ripples.style.top = y + 'px';
+                    
+                    this.appendChild(ripples);
+                    
+                    setTimeout(() => {
+                        ripples.remove();
+                    }, 600);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
